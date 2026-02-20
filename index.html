@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CineOscuro — Tráilers & Reseñas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --card: #161616;
+      --red: #e5000a;
+      --red-dim: #8a0006;
+      --gold: #c9a84c;
+      --text: #e8e8e8;
+      --muted: #666;
+      --border: #2a2a2a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,10,10,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .logo span { color: var(--red); }
+
+    nav { display: flex; gap: 1.5rem; }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      padding: 7rem 2rem 5rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; left: 50%; transform: translateX(-50%);
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(229,0,10,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid var(--red-dim);
+      padding: 0.3rem 0.9rem;
+      border-radius: 2px;
+      margin-bottom: 1.4rem;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 9vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--red);
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 480px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+
+    /* ─── FILTER BAR ─── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0 2rem 2.5rem;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.45rem 1.1rem;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    /* ─── GRID ─── */
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2rem 4rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ─── MOVIE CARD ─── */
+    .movie-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      animation: fadeUp 0.5s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: #333;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
+    .movie-card[data-rating="adultos"]:hover {
+      border-color: var(--red-dim);
+    }
+
+    /* Trailer */
+    .trailer-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: #000;
+    }
+    .trailer-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Badge */
+    .card-badge {
+      position: absolute;
+      top: 10px; right: 10px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 2px;
+      z-index: 2;
+    }
+    .badge-familiar {
+      background: #16a34a;
+      color: #fff;
+    }
+    .badge-adultos {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* Card body */
+    .card-body {
+      padding: 1.1rem 1.2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .card-genre {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--red);
+      font-weight: 500;
+    }
+    .card-year {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: #999;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    /* Stars */
+    .star-rating {
+      display: flex;
+      gap: 3px;
+    }
+    .star {
+      font-size: 1.1rem;
+      color: var(--border);
+      cursor: pointer;
+      transition: color 0.15s, transform 0.15s;
+    }
+    .star:hover,
+    .star.active { color: var(--gold); transform: scale(1.15); }
+
+    /* Affiliate buttons */
+    .card-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-affiliate {
+      flex: 1;
+      min-width: 100px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: 1px solid var(--red);
+    }
+    .btn-primary:hover { background: #c0000a; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: #555; color: var(--text); }
+
+    /* Comments */
+    .card-comments {
+      border-top: 1px solid var(--border);
+      padding: 0.9rem 1.2rem 1.1rem;
+    }
+    .comment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+    .comment-item {
+      background: var(--surface);
+      border-left: 2px solid var(--red-dim);
+      padding: 0.4rem 0.6rem;
+      font-size: 0.75rem;
+      color: #aaa;
+      border-radius: 0 2px 2px 0;
+    }
+    .comment-item strong { color: var(--text); margin-right: 0.3rem; }
+    .comment-form { display: flex; gap: 0.5rem; }
+    .comment-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 0.45rem 0.7rem;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .comment-input:focus { border-color: var(--red); }
+    .comment-send {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: 2px;
+      padding: 0 0.8rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .comment-send:hover { background: #c0000a; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: underline; }
+
+    /* Hidden by filter */
+    .movie-card.hidden { display: none; }
+
+    @media (max-width: 600px) {
+      .movies-grid { grid-template-columns: 1fr; padding: 0 1rem 3rem; }
+      .hero { padding: 5rem 1rem 3rem; }
+      header { padding: 0 1rem; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <a href="#" class="logo">Cine<span>Oscuro</span></a>
+  <nav>
+    <a href="#peliculas">Películas</a>
+    <a href="#">Estrenos</a>
+    <a href="#">Listas</a>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">Tráilers Oficiales · Reseñas Honestas</div>
+  <h1>El cine que<br/><em>te atrapa.</em></h1>
+  <p>Descubrí los mejores tráilers, leé reseñas reales y encontrá dónde ver cada película.</p>
+</section>
+
+<!-- FILTERS -->
+<div class="filter-bar" id="peliculas">
+  <button class="filter-btn active" onclick="filterCards('todos', this)">Todos</button>
+  <button class="filter-btn" onclick="filterCards('familiar', this)">Familiar</button>
+  <button class="filter-btn" onclick="filterCards('adultos', this)">+18</button>
+</div>
+
+<!-- GRID -->
+<main class="movies-grid" id="grid">
+
+  <!-- ══ PELÍCULA 1 ══ -->
+  <article class="movie-card" data-rating="familiar">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-familiar">Familiar</span>
+      <iframe src="https://www.youtube.com/embed/TcMBFSGVi1c" title="Inside Out 2 trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Animación</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Del Revés 2</h2>
+      <p class="card-desc">Riley crece y junto a ella aparecen nuevas emociones que desafían todo el equilibrio interior que Alegría había construido.</p>
+      <div class="star-rating" data-id="1"></div>
+      <div class="card-links">
+        <a href="https://www.disneyplus.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Disney+</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-1"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-1" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(1)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 2 ══ -->
+  <article class="movie-card" data-rating="familiar">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-familiar">Familiar</span>
+      <iframe src="https://www.youtube.com/embed/xKbHOxwqYNc" title="The Wild Robot trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Animación</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">El Robot Salvaje</h2>
+      <p class="card-desc">Un robot naufraga en una isla salvaje y debe aprender a sobrevivir adoptando a una cría de ganso. Una historia conmovedora sobre amor y adaptación.</p>
+      <div class="star-rating" data-id="2"></div>
+      <div class="card-links">
+        <a href="https://www.peacocktv.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Peacock</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-2"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-2" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(2)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 3 ══ -->
+  <article class="movie-card" data-rating="familiar">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-familiar">Familiar</span>
+      <iframe src="https://www.youtube.com/embed/ByXuk9QqQkk" title="Moana 2 trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Aventura</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Moana 2</h2>
+      <p class="card-desc">Moana emprende un nuevo viaje por los mares para encontrar un océano perdido y reunir a su pueblo con un destino ancestral.</p>
+      <div class="star-rating" data-id="3"></div>
+      <div class="card-links">
+        <a href="https://www.disneyplus.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Disney+</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-3"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-3" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(3)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 4 ══ -->
+  <article class="movie-card" data-rating="familiar">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-familiar">Familiar</span>
+      <iframe src="https://www.youtube.com/embed/0TZn_1e_L5M" title="Kung Fu Panda 4 trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Acción · Comedia</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Kung Fu Panda 4</h2>
+      <p class="card-desc">Po debe enfrentar su mayor reto: convertirse en Guía Espiritual mientras una nueva villana amenaza el Valle de la Paz.</p>
+      <div class="star-rating" data-id="4"></div>
+      <div class="card-links">
+        <a href="https://www.netflix.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Netflix</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-4"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-4" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(4)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 5 ══ -->
+  <article class="movie-card" data-rating="familiar">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-familiar">Familiar</span>
+      <iframe src="https://www.youtube.com/embed/ue80QwXMRHg" title="Wicked trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Musical</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Wicked</h2>
+      <p class="card-desc">La historia no contada de las brujas de Oz: cómo Elphaba y Glinda pasaron de ser amigas inseparables a eternas rivales.</p>
+      <div class="star-rating" data-id="5"></div>
+      <div class="card-links">
+        <a href="https://www.peacocktv.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Peacock</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-5"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-5" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(5)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 6 — +18 ══ -->
+  <article class="movie-card" data-rating="adultos">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-adultos">+18</span>
+      <iframe src="https://www.youtube.com/embed/vKQi3bBA1y8" title="Dune 2 trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Sci-Fi · Épico</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Dune: Parte Dos</h2>
+      <p class="card-desc">Paul Atreides se une a los Fremen para vengar a su familia mientras el universo se prepara para una guerra sin retorno.</p>
+      <div class="star-rating" data-id="6"></div>
+      <div class="card-links">
+        <a href="https://www.max.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Max</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-6"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-6" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(6)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 7 — +18 ══ -->
+  <article class="movie-card" data-rating="adultos">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-adultos">+18</span>
+      <iframe src="https://www.youtube.com/embed/H6yIQKCDVoA" title="Alien Romulus trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Terror · Sci-Fi</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Alien: Romulus</h2>
+      <p class="card-desc">Un grupo de colonizadores jóvenes queda atrapado en una estación espacial abandonada donde algo muy oscuro los acecha.</p>
+      <div class="star-rating" data-id="7"></div>
+      <div class="card-links">
+        <a href="https://www.hulu.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Hulu</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-7"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-7" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(7)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 8 — +18 ══ -->
+  <article class="movie-card" data-rating="adultos">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-adultos">+18</span>
+      <iframe src="https://www.youtube.com/embed/YoHD9XEInc0" title="Gladiator II trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Acción · Drama</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Gladiador II</h2>
+      <p class="card-desc">Lucius, criado en las arenas del coliseo, debe levantarse contra un Imperio corrupto para honrar la leyenda de Máximo.</p>
+      <div class="star-rating" data-id="8"></div>
+      <div class="card-links">
+        <a href="https://www.paramountplus.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Paramount+</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-8"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-8" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(8)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 9 — +18 ══ -->
+  <article class="movie-card" data-rating="adultos">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-adultos">+18</span>
+      <iframe src="https://www.youtube.com/embed/u3F8nTe1k9I" title="Longlegs trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Terror · Thriller</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Longlegs</h2>
+      <p class="card-desc">Una agente del FBI investiga una serie de asesinatos seriales ligados a mensajes crípticos que esconden un secreto sobrenatural.</p>
+      <div class="star-rating" data-id="9"></div>
+      <div class="card-links">
+        <a href="https://www.shudder.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Shudder</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-9"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-9" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(9)">→</button>
+      </div>
+    </div>
+  </article>
+
+  <!-- ══ PELÍCULA 10 — +18 ══ -->
+  <article class="movie-card" data-rating="adultos">
+    <div class="trailer-wrap">
+      <span class="card-badge badge-adultos">+18</span>
+      <iframe src="https://www.youtube.com/embed/6ZfuNTqbHE8" title="Joker 2 trailer" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <div class="card-body">
+      <div class="card-meta"><span class="card-genre">Drama · Crimen</span><span class="card-year">2024</span></div>
+      <h2 class="card-title">Joker: Folie à Deux</h2>
+      <p class="card-desc">Arthur Fleck enfrenta su juicio mientras una nueva llama llamada Harley Quinn enciende su lado más oscuro.</p>
+      <div class="star-rating" data-id="10"></div>
+      <div class="card-links">
+        <a href="https://www.max.com" target="_blank" class="btn-affiliate btn-primary">▶ Ver en Max</a>
+        <a href="https://amzn.to/movies" target="_blank" class="btn-affiliate btn-secondary">Amazon</a>
+      </div>
+    </div>
+    <div class="card-comments">
+      <div class="comment-list" id="comments-10"></div>
+      <div class="comment-form">
+        <input class="comment-input" id="input-10" placeholder="Tu comentario..." />
+        <button class="comment-send" onclick="addComment(10)">→</button>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 CineOscuro · Los tráilers son propiedad de sus respectivos estudios. <a href="#">Aviso legal</a> · <a href="#">Privacidad</a></p>
+  <p style="margin-top:0.4rem;">Este sitio participa en programas de afiliados. Al comprar a través de nuestros enlaces podemos ganar una comisión.</p>
+</footer>
+
+<script>
+  // ─── STAR RATING ───
+  document.querySelectorAll('.star-rating').forEach(container => {
+    const id = container.dataset.id;
+    const saved = localStorage.getItem('star-' + id) || 0;
+    for (let i = 1; i <= 5; i++) {
+      const s = document.createElement('span');
+      s.classList.add('star');
+      s.textContent = '★';
+      if (i <= saved) s.classList.add('active');
+      s.addEventListener('click', () => {
+        localStorage.setItem('star-' + id, i);
+        container.querySelectorAll('.star').forEach((st, idx) => {
+          st.classList.toggle('active', idx < i);
+        });
+      });
+      container.appendChild(s);
+    }
+  });
+
+  // ─── COMMENTS ───
+  function loadComments(id) {
+    const list = document.getElementById('comments-' + id);
+    const data = JSON.parse(localStorage.getItem('cmts-' + id) || '[]');
+    list.innerHTML = '';
+    data.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'comment-item';
+      div.innerHTML = '<strong>Anónimo</strong>' + escHtml(c);
+      list.appendChild(div);
+    });
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function addComment(id) {
+    const input = document.getElementById('input-' + id);
+    const text = input.value.trim();
+    if (!text) return;
+    const data = JSON.parse(localStorage.getItem('cmts-' + id) || '[]');
+    data.push(text);
+    localStorage.setItem('cmts-' + id, JSON.stringify(data));
+    input.value = '';
+    loadComments(id);
+  }
+
+  // Allow Enter key
+  document.querySelectorAll('.comment-input').forEach(inp => {
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const id = inp.id.replace('input-', '');
+        addComment(id);
+      }
+    });
+  });
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Load all comments on start
+  for (let i = 1; i <= 10; i++) loadComments(i);
+
+  // ─── FILTER ───
+  function filterCards(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.movie-card').forEach(card => {
+      if (type === 'todos' || card.dataset.rating === type) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  }
+</script>
+</body>
+</html>
